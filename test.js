@@ -63,3 +63,21 @@ test('random.polygon with bbox', function(t) {
     t.end();
 });
 
+
+test('pointStream emits exactly the requested number of points', function(t) {
+    [1, 3, 0].forEach(function(count) {
+        var received = 0;
+        var stream = geojsonRandom.pointStream(count);
+        stream.on('data', function() {
+            received++;
+            if (received > count) stream.destroy();
+        });
+        stream.on('end', function() {
+            t.equal(received, count);
+        });
+        stream.on('close', function() {
+            if (received > count) t.fail('too many points');
+        });
+    });
+    t.plan(3);
+});
